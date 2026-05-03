@@ -10,16 +10,26 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as UsersRouteImport } from './routes/users'
+import { Route as TrackingRouteImport } from './routes/tracking'
 import { Route as TeamRouteImport } from './routes/team'
 import { Route as ScopeRouteImport } from './routes/scope'
 import { Route as ResearchRouteImport } from './routes/research'
+import { Route as ProfileRouteImport } from './routes/profile'
 import { Route as ProblemRouteImport } from './routes/problem'
 import { Route as FeaturesRouteImport } from './routes/features'
+import { Route as DocumentsRouteImport } from './routes/documents'
+import { Route as DashboardRouteImport } from './routes/dashboard'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as SchemeSchemeIdRouteImport } from './routes/scheme.$schemeId'
 
 const UsersRoute = UsersRouteImport.update({
   id: '/users',
   path: '/users',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TrackingRoute = TrackingRouteImport.update({
+  id: '/tracking',
+  path: '/tracking',
   getParentRoute: () => rootRouteImport,
 } as any)
 const TeamRoute = TeamRouteImport.update({
@@ -37,6 +47,11 @@ const ResearchRoute = ResearchRouteImport.update({
   path: '/research',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ProfileRoute = ProfileRouteImport.update({
+  id: '/profile',
+  path: '/profile',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ProblemRoute = ProblemRouteImport.update({
   id: '/problem',
   path: '/problem',
@@ -47,78 +62,128 @@ const FeaturesRoute = FeaturesRouteImport.update({
   path: '/features',
   getParentRoute: () => rootRouteImport,
 } as any)
+const DocumentsRoute = DocumentsRouteImport.update({
+  id: '/documents',
+  path: '/documents',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DashboardRoute = DashboardRouteImport.update({
+  id: '/dashboard',
+  path: '/dashboard',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const SchemeSchemeIdRoute = SchemeSchemeIdRouteImport.update({
+  id: '/scheme/$schemeId',
+  path: '/scheme/$schemeId',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/dashboard': typeof DashboardRoute
+  '/documents': typeof DocumentsRoute
   '/features': typeof FeaturesRoute
   '/problem': typeof ProblemRoute
+  '/profile': typeof ProfileRoute
   '/research': typeof ResearchRoute
   '/scope': typeof ScopeRoute
   '/team': typeof TeamRoute
+  '/tracking': typeof TrackingRoute
   '/users': typeof UsersRoute
+  '/scheme/$schemeId': typeof SchemeSchemeIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/dashboard': typeof DashboardRoute
+  '/documents': typeof DocumentsRoute
   '/features': typeof FeaturesRoute
   '/problem': typeof ProblemRoute
+  '/profile': typeof ProfileRoute
   '/research': typeof ResearchRoute
   '/scope': typeof ScopeRoute
   '/team': typeof TeamRoute
+  '/tracking': typeof TrackingRoute
   '/users': typeof UsersRoute
+  '/scheme/$schemeId': typeof SchemeSchemeIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/dashboard': typeof DashboardRoute
+  '/documents': typeof DocumentsRoute
   '/features': typeof FeaturesRoute
   '/problem': typeof ProblemRoute
+  '/profile': typeof ProfileRoute
   '/research': typeof ResearchRoute
   '/scope': typeof ScopeRoute
   '/team': typeof TeamRoute
+  '/tracking': typeof TrackingRoute
   '/users': typeof UsersRoute
+  '/scheme/$schemeId': typeof SchemeSchemeIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/dashboard'
+    | '/documents'
     | '/features'
     | '/problem'
+    | '/profile'
     | '/research'
     | '/scope'
     | '/team'
+    | '/tracking'
     | '/users'
+    | '/scheme/$schemeId'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/dashboard'
+    | '/documents'
     | '/features'
     | '/problem'
+    | '/profile'
     | '/research'
     | '/scope'
     | '/team'
+    | '/tracking'
     | '/users'
+    | '/scheme/$schemeId'
   id:
     | '__root__'
     | '/'
+    | '/dashboard'
+    | '/documents'
     | '/features'
     | '/problem'
+    | '/profile'
     | '/research'
     | '/scope'
     | '/team'
+    | '/tracking'
     | '/users'
+    | '/scheme/$schemeId'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  DashboardRoute: typeof DashboardRoute
+  DocumentsRoute: typeof DocumentsRoute
   FeaturesRoute: typeof FeaturesRoute
   ProblemRoute: typeof ProblemRoute
+  ProfileRoute: typeof ProfileRoute
   ResearchRoute: typeof ResearchRoute
   ScopeRoute: typeof ScopeRoute
   TeamRoute: typeof TeamRoute
+  TrackingRoute: typeof TrackingRoute
   UsersRoute: typeof UsersRoute
+  SchemeSchemeIdRoute: typeof SchemeSchemeIdRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -128,6 +193,13 @@ declare module '@tanstack/react-router' {
       path: '/users'
       fullPath: '/users'
       preLoaderRoute: typeof UsersRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/tracking': {
+      id: '/tracking'
+      path: '/tracking'
+      fullPath: '/tracking'
+      preLoaderRoute: typeof TrackingRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/team': {
@@ -151,6 +223,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ResearchRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/profile': {
+      id: '/profile'
+      path: '/profile'
+      fullPath: '/profile'
+      preLoaderRoute: typeof ProfileRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/problem': {
       id: '/problem'
       path: '/problem'
@@ -165,6 +244,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof FeaturesRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/documents': {
+      id: '/documents'
+      path: '/documents'
+      fullPath: '/documents'
+      preLoaderRoute: typeof DocumentsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/dashboard': {
+      id: '/dashboard'
+      path: '/dashboard'
+      fullPath: '/dashboard'
+      preLoaderRoute: typeof DashboardRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/': {
       id: '/'
       path: '/'
@@ -172,17 +265,29 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/scheme/$schemeId': {
+      id: '/scheme/$schemeId'
+      path: '/scheme/$schemeId'
+      fullPath: '/scheme/$schemeId'
+      preLoaderRoute: typeof SchemeSchemeIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  DashboardRoute: DashboardRoute,
+  DocumentsRoute: DocumentsRoute,
   FeaturesRoute: FeaturesRoute,
   ProblemRoute: ProblemRoute,
+  ProfileRoute: ProfileRoute,
   ResearchRoute: ResearchRoute,
   ScopeRoute: ScopeRoute,
   TeamRoute: TeamRoute,
+  TrackingRoute: TrackingRoute,
   UsersRoute: UsersRoute,
+  SchemeSchemeIdRoute: SchemeSchemeIdRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

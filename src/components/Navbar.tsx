@@ -3,11 +3,10 @@ import { useState } from "react";
 
 const navLinks = [
   { to: "/", label: "Home" },
-  { to: "/problem", label: "Problem" },
-  { to: "/scope", label: "Scope" },
-  { to: "/features", label: "Features" },
-  { to: "/users", label: "Users" },
-  { to: "/research", label: "Research" },
+  { to: "/dashboard", label: "Dashboard" },
+  { to: "/documents", label: "Documents" },
+  { to: "/tracking", label: "Tracking" },
+  { to: "/problem", label: "About" },
   { to: "/team", label: "Team" },
 ] as const;
 
