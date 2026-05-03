@@ -27,16 +27,16 @@ function DocumentsPage() {
     setDocs((prev) =>
       prev.map((d) =>
         d.key === key
-          ? { ...d, status: "verifying" as const }
+          ? { ...d, status: "verifying" as DocStatus }
           : d
       )
     );
     // Simulate OCR verification
     setTimeout(() => {
       setDocs((prev) =>
-        prev.map((d) =>
+      prev.map((d) =>
           d.key === key
-            ? { ...d, status: "verified" as const }
+            ? { ...d, status: "verified" as DocStatus }
             : d
         )
       );
