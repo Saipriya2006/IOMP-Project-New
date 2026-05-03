@@ -11,11 +11,13 @@ export const Route = createFileRoute("/documents")({
   component: DocumentsPage,
 });
 
-const docTypes = [
-  { key: "aadhaar", label: "Aadhaar Card", emoji: "🪪", status: "pending" as const },
-  { key: "land", label: "Land Documents", emoji: "📜", status: "pending" as const },
-  { key: "income", label: "Income Proof", emoji: "💵", status: "pending" as const },
-  { key: "bank", label: "Bank Passbook", emoji: "🏦", status: "pending" as const },
+type DocStatus = "pending" | "verifying" | "verified";
+
+const docTypes: { key: string; label: string; emoji: string; status: DocStatus }[] = [
+  { key: "aadhaar", label: "Aadhaar Card", emoji: "🪪", status: "pending" },
+  { key: "land", label: "Land Documents", emoji: "📜", status: "pending" },
+  { key: "income", label: "Income Proof", emoji: "💵", status: "pending" },
+  { key: "bank", label: "Bank Passbook", emoji: "🏦", status: "pending" },
 ];
 
 function DocumentsPage() {
