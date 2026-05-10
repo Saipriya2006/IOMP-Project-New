@@ -69,6 +69,17 @@ function ProfilePage() {
           </p>
         </div>
 
+        {/* Progress */}
+        <div className="mb-4">
+          <div className="flex justify-between text-xs text-muted-foreground mb-1">
+            <span>Profile completion</span>
+            <span className="font-bold text-primary">{progress}%</span>
+          </div>
+          <div className="h-2 bg-muted rounded-full overflow-hidden">
+            <div className="h-full bg-primary transition-all duration-300" style={{ width: `${progress}%` }} />
+          </div>
+        </div>
+
         <form onSubmit={handleSubmit} className="bg-card rounded-2xl border border-border p-6 space-y-4">
           {/* Name */}
           <div>
