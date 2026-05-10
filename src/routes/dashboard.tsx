@@ -169,13 +169,6 @@ function DashboardPage() {
         </div>
       </div>
 
-      {/* Voice FAB */}
-      <button
-        className="fixed bottom-6 right-6 w-16 h-16 rounded-full bg-primary text-primary-foreground shadow-lg flex items-center justify-center text-2xl hover:scale-110 transition-transform z-50"
-        title="Voice Assistant — Speak to find schemes"
-      >
-        🎤
-      </button>
     </div>
   );
 }

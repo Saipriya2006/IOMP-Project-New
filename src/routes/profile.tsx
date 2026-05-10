@@ -28,6 +28,10 @@ function ProfilePage() {
     setForm({ ...form, [e.target.name]: e.target.value });
   };
 
+  const filledCount = Object.values(form).filter((v) => v && v.toString().trim().length > 0).length;
+  const totalFields = Object.keys(form).length;
+  const progress = Math.round((filledCount / totalFields) * 100);
+
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     localStorage.setItem("farmerProfile", JSON.stringify(form));
