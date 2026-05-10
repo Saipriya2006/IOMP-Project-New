@@ -28,6 +28,10 @@ function ProfilePage() {
     setForm({ ...form, [e.target.name]: e.target.value });
   };
 
+  const filledCount = Object.values(form).filter((v) => v && v.toString().trim().length > 0).length;
+  const totalFields = Object.keys(form).length;
+  const progress = Math.round((filledCount / totalFields) * 100);
+
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     localStorage.setItem("farmerProfile", JSON.stringify(form));
@@ -63,6 +67,17 @@ function ProfilePage() {
           <p className="text-muted-foreground text-sm mt-1">
             Fill your details so AI can recommend the best schemes for you
           </p>
+        </div>
+
+        {/* Progress */}
+        <div className="mb-4">
+          <div className="flex justify-between text-xs text-muted-foreground mb-1">
+            <span>Profile completion</span>
+            <span className="font-bold text-primary">{progress}%</span>
+          </div>
+          <div className="h-2 bg-muted rounded-full overflow-hidden">
+            <div className="h-full bg-primary transition-all duration-300" style={{ width: `${progress}%` }} />
+          </div>
         </div>
 
         <form onSubmit={handleSubmit} className="bg-card rounded-2xl border border-border p-6 space-y-4">

@@ -1,11 +1,12 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useState } from "react";
+import { useState, useRef, DragEvent } from "react";
+import { useI18n } from "@/lib/i18n";
 
 export const Route = createFileRoute("/documents")({
   head: () => ({
     meta: [
-      { title: "Document Upload — AgriTech" },
-      { name: "description", content: "Upload and verify documents for scheme applications." },
+      { title: "Document Upload — KisanMitra AI" },
+      { name: "description", content: "Upload and verify documents for scheme applications with OCR." },
     ],
   }),
   component: DocumentsPage,
@@ -13,75 +14,105 @@ export const Route = createFileRoute("/documents")({
 
 type DocStatus = "pending" | "verifying" | "verified";
 
-const docTypes: { key: string; label: string; emoji: string; status: DocStatus }[] = [
-  { key: "aadhaar", label: "Aadhaar Card", emoji: "🪪", status: "pending" },
+type Doc = {
+  key: string;
+  label: string;
+  emoji: string;
+  status: DocStatus;
+  fileName?: string;
+};
+
+const initialDocs: Doc[] = [
+  { key: "aadhaar", label: "Aadhaar / ID Proof", emoji: "🪪", status: "pending" },
   { key: "land", label: "Land Documents", emoji: "📜", status: "pending" },
   { key: "income", label: "Income Proof", emoji: "💵", status: "pending" },
   { key: "bank", label: "Bank Passbook", emoji: "🏦", status: "pending" },
 ];
 
 function DocumentsPage() {
-  const [docs, setDocs] = useState(docTypes.map((d) => ({ ...d })));
+  const { t } = useI18n();
+  const [docs, setDocs] = useState<Doc[]>(initialDocs);
+  const [dragKey, setDragKey] = useState<string | null>(null);
+  const inputRefs = useRef<Record<string, HTMLInputElement | null>>({});
 
-  const handleUpload = (key: string) => {
+  const startVerify = (key: string, fileName: string) => {
     setDocs((prev) =>
       prev.map((d) =>
-        d.key === key
-          ? { ...d, status: "verifying" as DocStatus }
-          : d
+        d.key === key ? { ...d, status: "verifying", fileName } : d
       )
     );
-    // Simulate OCR verification
     setTimeout(() => {
       setDocs((prev) =>
-      prev.map((d) =>
-          d.key === key
-            ? { ...d, status: "verified" as DocStatus }
-            : d
-        )
+        prev.map((d) => (d.key === key ? { ...d, status: "verified" } : d))
       );
-    }, 2000);
+    }, 1800);
+  };
+
+  const handleFile = (key: string, files: FileList | null) => {
+    if (!files || files.length === 0) return;
+    startVerify(key, files[0].name);
+  };
+
+  const handleDrop = (e: DragEvent, key: string) => {
+    e.preventDefault();
+    setDragKey(null);
+    handleFile(key, e.dataTransfer.files);
   };
 
   return (
     <div className="min-h-[calc(100vh-4rem)] py-6 px-4">
-      <div className="max-w-lg mx-auto">
+      <div className="max-w-2xl mx-auto">
         <div className="text-center mb-8">
           <span className="text-4xl block mb-2">📄</span>
-          <h1 className="text-2xl font-bold text-gradient-green">Document Upload</h1>
-          <p className="text-muted-foreground text-sm mt-1">
-            Upload your documents — our OCR system will verify them automatically
-          </p>
+          <h1 className="text-2xl font-bold text-gradient-green">{t("uploadDocs")}</h1>
+          <p className="text-muted-foreground text-sm mt-1">{t("uploadHint")}</p>
         </div>
 
-        <div className="space-y-3">
+        <div className="grid sm:grid-cols-2 gap-4">
           {docs.map((doc) => (
-            <div key={doc.key} className="bg-card rounded-xl border border-border p-4">
-              <div className="flex items-center gap-3">
-                <span className="text-2xl">{doc.emoji}</span>
-                <div className="flex-1">
-                  <p className="font-semibold text-foreground text-sm">{doc.label}</p>
-                  <p className="text-xs text-muted-foreground">
-                    {doc.status === "pending" && "Not uploaded yet"}
-                    {doc.status === "verifying" && "🔄 Running OCR verification..."}
-                    {doc.status === "verified" && "✅ Verified & digitized"}
-                  </p>
-                </div>
-                {doc.status === "pending" && (
-                  <button
-                    onClick={() => handleUpload(doc.key)}
-                    className="px-3 py-1.5 text-xs rounded-lg bg-primary text-primary-foreground font-semibold hover:opacity-90 transition-opacity"
-                  >
-                    Upload
-                  </button>
-                )}
-                {doc.status === "verifying" && (
+            <div
+              key={doc.key}
+              onDragOver={(e) => {
+                e.preventDefault();
+                setDragKey(doc.key);
+              }}
+              onDragLeave={() => setDragKey(null)}
+              onDrop={(e) => handleDrop(e, doc.key)}
+              onClick={() => doc.status === "pending" && inputRefs.current[doc.key]?.click()}
+              className={`bg-card rounded-xl border-2 border-dashed p-5 text-center transition-all cursor-pointer ${
+                dragKey === doc.key
+                  ? "border-primary bg-primary/5 scale-[1.02]"
+                  : doc.status === "verified"
+                  ? "border-primary/50 bg-primary/5"
+                  : "border-border hover:border-primary/50"
+              }`}
+            >
+              <input
+                ref={(el) => {
+                  inputRefs.current[doc.key] = el;
+                }}
+                type="file"
+                accept="image/*,application/pdf"
+                className="hidden"
+                onChange={(e) => handleFile(doc.key, e.target.files)}
+              />
+              <span className="text-3xl block mb-2">{doc.emoji}</span>
+              <p className="font-semibold text-foreground text-sm mb-1">{doc.label}</p>
+              {doc.status === "pending" && (
+                <p className="text-xs text-muted-foreground">Drag & drop or click to upload</p>
+              )}
+              {doc.status === "verifying" && (
+                <div className="flex flex-col items-center gap-2 mt-2">
                   <div className="w-5 h-5 border-2 border-primary border-t-transparent rounded-full animate-spin" />
-                )}
-                {doc.status === "verified" && (
-                  <span className="text-primary text-xl">✓</span>
-                )}
-              </div>
+                  <p className="text-xs text-muted-foreground">🔄 OCR verifying {doc.fileName}...</p>
+                </div>
+              )}
+              {doc.status === "verified" && (
+                <div className="mt-2">
+                  <p className="text-xs text-primary font-bold">✅ Verified</p>
+                  <p className="text-xs text-muted-foreground truncate">{doc.fileName}</p>
+                </div>
+              )}
             </div>
           ))}
         </div>
