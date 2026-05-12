@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useI18n } from "@/lib/i18n";
+import { useI18n, type Lang } from "@/lib/i18n";
 
 export const Route = createFileRoute("/tracking")({
   head: () => ({
@@ -11,15 +11,30 @@ export const Route = createFileRoute("/tracking")({
   component: TrackingPage,
 });
 
-const applications = [
-  { id: "APP-2026-001", scheme: "PM-KISAN Samman Nidhi", emoji: "💰", date: "2026-04-15", status: "approved" as const, note: "₹2,000 credited on 01-May-2026" },
-  { id: "APP-2026-002", scheme: "PM Fasal Bima Yojana", emoji: "🛡️", date: "2026-04-20", status: "pending" as const, note: "Under review — expected 7 days" },
-  { id: "APP-2026-003", scheme: "Kisan Credit Card", emoji: "💳", date: "2026-04-25", status: "pending" as const, note: "Document verification in progress" },
-  { id: "APP-2026-004", scheme: "Soil Health Card", emoji: "🧪", date: "2026-03-10", status: "rejected" as const, note: "Incomplete land records" },
-];
+const appsByLang: Record<Lang, { id: string; scheme: string; emoji: string; date: string; status: "approved" | "pending" | "rejected"; note: string }[]> = {
+  en: [
+    { id: "APP-2026-001", scheme: "PM-KISAN Samman Nidhi", emoji: "💰", date: "2026-04-15", status: "approved", note: "₹2,000 credited on 01-May-2026" },
+    { id: "APP-2026-002", scheme: "PM Fasal Bima Yojana", emoji: "🛡️", date: "2026-04-20", status: "pending", note: "Under review — expected 7 days" },
+    { id: "APP-2026-003", scheme: "Kisan Credit Card", emoji: "💳", date: "2026-04-25", status: "pending", note: "Document verification in progress" },
+    { id: "APP-2026-004", scheme: "Soil Health Card", emoji: "🧪", date: "2026-03-10", status: "rejected", note: "Incomplete land records" },
+  ],
+  te: [
+    { id: "APP-2026-001", scheme: "PM-కిసాన్ సమ్మాన్ నిధి", emoji: "💰", date: "2026-04-15", status: "approved", note: "01-మే-2026న ₹2,000 జమ చేయబడింది" },
+    { id: "APP-2026-002", scheme: "PM ఫసల్ బీమా యోజన", emoji: "🛡️", date: "2026-04-20", status: "pending", note: "సమీక్షలో ఉంది — 7 రోజులలో అంచనా" },
+    { id: "APP-2026-003", scheme: "కిసాన్ క్రెడిట్ కార్డ్", emoji: "💳", date: "2026-04-25", status: "pending", note: "పత్రాల ధృవీకరణ జరుగుతోంది" },
+    { id: "APP-2026-004", scheme: "నేల ఆరోగ్య కార్డ్", emoji: "🧪", date: "2026-03-10", status: "rejected", note: "అసంపూర్ణ భూమి రికార్డులు" },
+  ],
+  hi: [
+    { id: "APP-2026-001", scheme: "पीएम-किसान सम्मान निधि", emoji: "💰", date: "2026-04-15", status: "approved", note: "01-मई-2026 को ₹2,000 जमा" },
+    { id: "APP-2026-002", scheme: "पीएम फसल बीमा योजना", emoji: "🛡️", date: "2026-04-20", status: "pending", note: "समीक्षा में — 7 दिनों में अपेक्षित" },
+    { id: "APP-2026-003", scheme: "किसान क्रेडिट कार्ड", emoji: "💳", date: "2026-04-25", status: "pending", note: "दस्तावेज़ सत्यापन जारी है" },
+    { id: "APP-2026-004", scheme: "मृदा स्वास्थ्य कार्ड", emoji: "🧪", date: "2026-03-10", status: "rejected", note: "अपूर्ण भूमि अभिलेख" },
+  ],
+};
 
 function TrackingPage() {
-  const { t } = useI18n();
+  const { t, lang } = useI18n();
+  const applications = appsByLang[lang];
   const cfg = {
     approved: { label: t("approved"), color: "bg-primary/10 text-primary", icon: "✅" },
     pending: { label: t("pending"), color: "bg-gold/20 text-foreground", icon: "⏳" },
