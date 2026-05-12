@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState, useEffect } from "react";
-import { useI18n } from "@/lib/i18n";
+import { useI18n, type Lang } from "@/lib/i18n";
 import { MicInput } from "@/components/MicInput";
 
 export const Route = createFileRoute("/dashboard")({
@@ -13,16 +13,33 @@ export const Route = createFileRoute("/dashboard")({
   component: DashboardPage,
 });
 
-const sampleSchemes = [
-  { id: "pm-kisan", name: "PM-KISAN Samman Nidhi", benefit: "₹6,000/year direct transfer", match: 95, emoji: "💰" },
-  { id: "pmfby", name: "PM Fasal Bima Yojana", benefit: "Crop insurance at low premium", match: 88, emoji: "🛡️" },
-  { id: "kcc", name: "Kisan Credit Card", benefit: "Low-interest farm loans up to ₹3L", match: 82, emoji: "💳" },
-  { id: "soil-health", name: "Soil Health Card Scheme", benefit: "Free soil testing & recommendations", match: 75, emoji: "🧪" },
-  { id: "mksp", name: "Mahila Kisan Sashaktikaran", benefit: "Training & resources for women farmers", match: 60, emoji: "👩‍🌾" },
-];
+const schemesByLang: Record<Lang, { id: string; name: string; benefit: string; match: number; emoji: string }[]> = {
+  en: [
+    { id: "pm-kisan", name: "PM-KISAN Samman Nidhi", benefit: "₹6,000/year direct transfer", match: 95, emoji: "💰" },
+    { id: "pmfby", name: "PM Fasal Bima Yojana", benefit: "Crop insurance at low premium", match: 88, emoji: "🛡️" },
+    { id: "kcc", name: "Kisan Credit Card", benefit: "Low-interest farm loans up to ₹3L", match: 82, emoji: "💳" },
+    { id: "soil-health", name: "Soil Health Card Scheme", benefit: "Free soil testing & recommendations", match: 75, emoji: "🧪" },
+    { id: "mksp", name: "Mahila Kisan Sashaktikaran", benefit: "Training & resources for women farmers", match: 60, emoji: "👩‍🌾" },
+  ],
+  te: [
+    { id: "pm-kisan", name: "PM-కిసాన్ సమ్మాన్ నిధి", benefit: "సంవత్సరానికి ₹6,000 నేరుగా బ్యాంక్‌కు", match: 95, emoji: "💰" },
+    { id: "pmfby", name: "PM ఫసల్ బీమా యోజన", benefit: "తక్కువ ప్రీమియంతో పంట బీమా", match: 88, emoji: "🛡️" },
+    { id: "kcc", name: "కిసాన్ క్రెడిట్ కార్డ్", benefit: "₹3 లక్షల వరకు తక్కువ వడ్డీ రుణం", match: 82, emoji: "💳" },
+    { id: "soil-health", name: "నేల ఆరోగ్య కార్డ్ పథకం", benefit: "ఉచిత నేల పరీక్ష & సిఫార్సులు", match: 75, emoji: "🧪" },
+    { id: "mksp", name: "మహిళా కిసాన్ సశక్తీకరణ", benefit: "మహిళా రైతులకు శిక్షణ & వనరులు", match: 60, emoji: "👩‍🌾" },
+  ],
+  hi: [
+    { id: "pm-kisan", name: "पीएम-किसान सम्मान निधि", benefit: "₹6,000/वर्ष सीधे बैंक में", match: 95, emoji: "💰" },
+    { id: "pmfby", name: "पीएम फसल बीमा योजना", benefit: "कम प्रीमियम पर फसल बीमा", match: 88, emoji: "🛡️" },
+    { id: "kcc", name: "किसान क्रेडिट कार्ड", benefit: "₹3 लाख तक कम ब्याज ऋण", match: 82, emoji: "💳" },
+    { id: "soil-health", name: "मृदा स्वास्थ्य कार्ड योजना", benefit: "मुफ़्त मृदा परीक्षण और सिफ़ारिशें", match: 75, emoji: "🧪" },
+    { id: "mksp", name: "महिला किसान सशक्तिकरण", benefit: "महिला किसानों के लिए प्रशिक्षण और संसाधन", match: 60, emoji: "👩‍🌾" },
+  ],
+};
 
 function DashboardPage() {
-  const { t } = useI18n();
+  const { t, lang } = useI18n();
+  const sampleSchemes = schemesByLang[lang];
   const [search, setSearch] = useState("");
   const [profile, setProfile] = useState<Record<string, string> | null>(null);
 
