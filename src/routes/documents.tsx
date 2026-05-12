@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useState, useRef, DragEvent } from "react";
+import { useState } from "react";
 import { useI18n, type TKey } from "@/lib/i18n";
 
 export const Route = createFileRoute("/documents")({
@@ -13,7 +13,7 @@ export const Route = createFileRoute("/documents")({
 });
 
 type DocStatus = "pending" | "verifying" | "verified";
-type Doc = { key: string; labelKey: TKey; emoji: string; status: DocStatus; fileName?: string };
+type Doc = { key: string; labelKey: TKey; emoji: string; status: DocStatus };
 
 const initialDocs: Doc[] = [
   { key: "aadhaar", labelKey: "aadhaarDoc", emoji: "🪪", status: "pending" },
@@ -25,25 +25,16 @@ const initialDocs: Doc[] = [
 function DocumentsPage() {
   const { t } = useI18n();
   const [docs, setDocs] = useState<Doc[]>(initialDocs);
-  const [dragKey, setDragKey] = useState<string | null>(null);
-  const inputRefs = useRef<Record<string, HTMLInputElement | null>>({});
 
-  const startVerify = (key: string, fileName: string) => {
-    setDocs((prev) => prev.map((d) => d.key === key ? { ...d, status: "verifying", fileName } : d));
+  const handleClick = (key: string) => {
+    setDocs((prev) => prev.map((d) => d.key === key
+      ? { ...d, status: d.status === "verified" ? "pending" : "verifying" }
+      : d));
     setTimeout(() => {
-      setDocs((prev) => prev.map((d) => d.key === key ? { ...d, status: "verified" } : d));
-    }, 1800);
-  };
-
-  const handleFile = (key: string, files: FileList | null) => {
-    if (!files || files.length === 0) return;
-    startVerify(key, files[0].name);
-  };
-
-  const handleDrop = (e: DragEvent, key: string) => {
-    e.preventDefault();
-    setDragKey(null);
-    handleFile(key, e.dataTransfer.files);
+      setDocs((prev) => prev.map((d) => d.key === key && d.status === "verifying"
+        ? { ...d, status: "verified" }
+        : d));
+    }, 900);
   };
 
   return (
@@ -57,43 +48,32 @@ function DocumentsPage() {
 
         <div className="grid sm:grid-cols-2 gap-4">
           {docs.map((doc) => (
-            <div
+            <button
+              type="button"
               key={doc.key}
-              onDragOver={(e) => { e.preventDefault(); setDragKey(doc.key); }}
-              onDragLeave={() => setDragKey(null)}
-              onDrop={(e) => handleDrop(e, doc.key)}
-              onClick={() => doc.status === "pending" && inputRefs.current[doc.key]?.click()}
-              className={`bg-card rounded-xl border-2 border-dashed p-5 text-center transition-all cursor-pointer ${
-                dragKey === doc.key ? "border-primary bg-primary/5 scale-[1.02]"
-                  : doc.status === "verified" ? "border-primary/50 bg-primary/5"
-                  : "border-border hover:border-primary/50"
+              onClick={() => handleClick(doc.key)}
+              className={`bg-card rounded-xl border-2 p-5 text-center transition-all cursor-pointer ${
+                doc.status === "verified"
+                  ? "border-primary bg-primary/5"
+                  : "border-dashed border-border hover:border-primary/50"
               }`}
             >
-              <input
-                ref={(el) => { inputRefs.current[doc.key] = el; }}
-                type="file"
-                accept="image/*,application/pdf"
-                className="hidden"
-                onChange={(e) => handleFile(doc.key, e.target.files)}
-              />
               <span className="text-3xl block mb-2">{doc.emoji}</span>
-              <p className="font-semibold text-foreground text-sm mb-1">{t(doc.labelKey)}</p>
+              <p className="font-semibold text-foreground text-sm mb-2">{t(doc.labelKey)}</p>
               {doc.status === "pending" && (
-                <p className="text-xs text-muted-foreground">{t("dragDropClick")}</p>
+                <div className="mx-auto w-7 h-7 rounded-full border-2 border-border flex items-center justify-center text-muted-foreground text-xs">
+                  ○
+                </div>
               )}
               {doc.status === "verifying" && (
-                <div className="flex flex-col items-center gap-2 mt-2">
-                  <div className="w-5 h-5 border-2 border-primary border-t-transparent rounded-full animate-spin" />
-                  <p className="text-xs text-muted-foreground">🔄 {t("verifying")} {doc.fileName}...</p>
-                </div>
+                <div className="mx-auto w-7 h-7 border-2 border-primary border-t-transparent rounded-full animate-spin" />
               )}
               {doc.status === "verified" && (
-                <div className="mt-2">
-                  <p className="text-xs text-primary font-bold">✅ {t("verified")}</p>
-                  <p className="text-xs text-muted-foreground truncate">{doc.fileName}</p>
+                <div className="mx-auto w-7 h-7 rounded-full bg-primary text-primary-foreground flex items-center justify-center font-bold">
+                  ✓
                 </div>
               )}
-            </div>
+            </button>
           ))}
         </div>
 
