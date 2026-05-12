@@ -1,10 +1,11 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { SectionHeading } from "@/components/SectionHeading";
+import { useI18n } from "@/lib/i18n";
 
 export const Route = createFileRoute("/problem")({
   head: () => ({
     meta: [
-      { title: "Problem Statement — AgriTech" },
+      { title: "Problem Statement — KisanMitra AI" },
       { name: "description", content: "Understanding the challenges Indian farmers face in accessing government welfare schemes." },
     ],
   }),
@@ -12,37 +13,36 @@ export const Route = createFileRoute("/problem")({
 });
 
 function ProblemPage() {
+  const { t } = useI18n();
   return (
     <div className="py-20 px-4 max-w-5xl mx-auto">
-      <SectionHeading title="Problem Statement" subtitle="Why this platform is needed" />
+      <SectionHeading title={t("problemTitle")} subtitle={t("problemSubtitle")} />
 
       <div className="bg-card rounded-2xl p-8 border border-border shadow-sm mb-12">
-        <p className="text-lg text-foreground leading-relaxed">
-          The AI-Powered Government Scheme Discovery Platform is designed to help farmers easily find and access relevant government schemes. By analyzing user details such as land, crops, income, and location, the system recommends suitable schemes, explains eligibility, and guides users through the application process using a multilingual conversational interface with voice support. It also enables document verification and application tracking to improve awareness, accessibility, and successful enrollment in welfare programs.
-        </p>
+        <p className="text-lg text-foreground leading-relaxed">{t("problemBody")}</p>
       </div>
 
-      <SectionHeading title="Introduction" subtitle="Agriculture & the need for digital intervention" />
+      <SectionHeading title={t("introTitle")} subtitle={t("introSubtitle")} />
 
       <div className="space-y-6">
         <div className="bg-card rounded-xl p-6 border border-border">
-          <h3 className="font-bold text-foreground text-lg mb-3">🌾 Agriculture in India</h3>
-          <p className="text-muted-foreground">Agriculture is the backbone of India's economy, supporting millions of farmers. Despite numerous government welfare schemes, many farmers struggle with lack of awareness, complex eligibility & documentation, language and literacy barriers, and non-personalized, difficult government portals.</p>
+          <h3 className="font-bold text-foreground text-lg mb-3">{t("agriTitle")}</h3>
+          <p className="text-muted-foreground">{t("agriBody")}</p>
         </div>
 
         <div className="bg-card rounded-xl p-6 border border-border">
-          <h3 className="font-bold text-foreground text-lg mb-3">⚠️ The Result</h3>
-          <p className="text-muted-foreground">This leads to low adoption of schemes and dependence on intermediaries, preventing farmers from receiving the benefits they deserve.</p>
+          <h3 className="font-bold text-foreground text-lg mb-3">{t("resultTitle")}</h3>
+          <p className="text-muted-foreground">{t("resultBody")}</p>
         </div>
 
         <div className="bg-accent rounded-xl p-6 border border-primary/20">
-          <h3 className="font-bold text-accent-foreground text-lg mb-3">✅ Our Solution Addresses This By</h3>
+          <h3 className="font-bold text-accent-foreground text-lg mb-3">{t("addressTitle")}</h3>
           <ul className="space-y-2 text-muted-foreground">
-            <li>• Using AI to analyze farmer profiles</li>
-            <li>• Recommending personalized eligible schemes</li>
-            <li>• Providing multilingual voice-based assistance</li>
-            <li>• Offering explainable eligibility insights</li>
-            <li>• Supporting offline access & document verification</li>
+            <li>• {t("addr1")}</li>
+            <li>• {t("addr2")}</li>
+            <li>• {t("addr3")}</li>
+            <li>• {t("addr4")}</li>
+            <li>• {t("addr5")}</li>
           </ul>
         </div>
       </div>
