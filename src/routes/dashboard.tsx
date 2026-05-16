@@ -1,7 +1,8 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useState, useEffect } from "react";
-import { useI18n, type Lang } from "@/lib/i18n";
+import { useState, useEffect, useMemo } from "react";
+import { useI18n } from "@/lib/i18n";
 import { MicInput } from "@/components/MicInput";
+import { recommendSchemes, type FarmerProfile } from "@/lib/recommendations";
 
 export const Route = createFileRoute("/dashboard")({
   head: () => ({
@@ -13,35 +14,10 @@ export const Route = createFileRoute("/dashboard")({
   component: DashboardPage,
 });
 
-const schemesByLang: Record<Lang, { id: string; name: string; benefit: string; match: number; emoji: string }[]> = {
-  en: [
-    { id: "pm-kisan", name: "PM-KISAN Samman Nidhi", benefit: "₹6,000/year direct transfer", match: 95, emoji: "💰" },
-    { id: "pmfby", name: "PM Fasal Bima Yojana", benefit: "Crop insurance at low premium", match: 88, emoji: "🛡️" },
-    { id: "kcc", name: "Kisan Credit Card", benefit: "Low-interest farm loans up to ₹3L", match: 82, emoji: "💳" },
-    { id: "soil-health", name: "Soil Health Card Scheme", benefit: "Free soil testing & recommendations", match: 75, emoji: "🧪" },
-    { id: "mksp", name: "Mahila Kisan Sashaktikaran", benefit: "Training & resources for women farmers", match: 60, emoji: "👩‍🌾" },
-  ],
-  te: [
-    { id: "pm-kisan", name: "PM-కిసాన్ సమ్మాన్ నిధి", benefit: "సంవత్సరానికి ₹6,000 నేరుగా బ్యాంక్‌కు", match: 95, emoji: "💰" },
-    { id: "pmfby", name: "PM ఫసల్ బీమా యోజన", benefit: "తక్కువ ప్రీమియంతో పంట బీమా", match: 88, emoji: "🛡️" },
-    { id: "kcc", name: "కిసాన్ క్రెడిట్ కార్డ్", benefit: "₹3 లక్షల వరకు తక్కువ వడ్డీ రుణం", match: 82, emoji: "💳" },
-    { id: "soil-health", name: "నేల ఆరోగ్య కార్డ్ పథకం", benefit: "ఉచిత నేల పరీక్ష & సిఫార్సులు", match: 75, emoji: "🧪" },
-    { id: "mksp", name: "మహిళా కిసాన్ సశక్తీకరణ", benefit: "మహిళా రైతులకు శిక్షణ & వనరులు", match: 60, emoji: "👩‍🌾" },
-  ],
-  hi: [
-    { id: "pm-kisan", name: "पीएम-किसान सम्मान निधि", benefit: "₹6,000/वर्ष सीधे बैंक में", match: 95, emoji: "💰" },
-    { id: "pmfby", name: "पीएम फसल बीमा योजना", benefit: "कम प्रीमियम पर फसल बीमा", match: 88, emoji: "🛡️" },
-    { id: "kcc", name: "किसान क्रेडिट कार्ड", benefit: "₹3 लाख तक कम ब्याज ऋण", match: 82, emoji: "💳" },
-    { id: "soil-health", name: "मृदा स्वास्थ्य कार्ड योजना", benefit: "मुफ़्त मृदा परीक्षण और सिफ़ारिशें", match: 75, emoji: "🧪" },
-    { id: "mksp", name: "महिला किसान सशक्तिकरण", benefit: "महिला किसानों के लिए प्रशिक्षण और संसाधन", match: 60, emoji: "👩‍🌾" },
-  ],
-};
-
 function DashboardPage() {
   const { t, lang } = useI18n();
-  const sampleSchemes = schemesByLang[lang];
   const [search, setSearch] = useState("");
-  const [profile, setProfile] = useState<Record<string, string> | null>(null);
+  const [profile, setProfile] = useState<FarmerProfile | null>(null);
 
   useEffect(() => {
     const stored = localStorage.getItem("farmerProfile");
@@ -50,9 +26,17 @@ function DashboardPage() {
     }
   }, []);
 
-  const filtered = sampleSchemes.filter(
+  const recommendations = useMemo(() => recommendSchemes(profile, lang), [profile, lang]);
+
+  const filtered = recommendations.filter(
     (s) => s.name.toLowerCase().includes(search.toLowerCase()) || s.benefit.toLowerCase().includes(search.toLowerCase())
   );
+
+  const statusBadge = (status: "eligible" | "partial" | "not-eligible") => {
+    if (status === "eligible") return { label: t("eligible"), cls: "bg-primary/10 text-primary border-primary/30", icon: "✓" };
+    if (status === "partial") return { label: t("partial"), cls: "bg-gold/20 text-foreground border-gold/40", icon: "◐" };
+    return { label: t("notEligible"), cls: "bg-destructive/10 text-destructive border-destructive/30", icon: "✕" };
+  };
 
   return (
     <div className="min-h-[calc(100vh-4rem)] py-6 px-4">
@@ -72,11 +56,16 @@ function DashboardPage() {
               {t("editProfile")}
             </Link>
           </div>
-          {profile && (
+          {profile ? (
             <div className="flex flex-wrap gap-2">
               <span className="px-2.5 py-1 text-xs rounded-full bg-primary/10 text-primary font-medium">🌾 {profile.crops}</span>
               <span className="px-2.5 py-1 text-xs rounded-full bg-primary/10 text-primary font-medium">📐 {profile.landSize} acres</span>
               <span className="px-2.5 py-1 text-xs rounded-full bg-primary/10 text-primary font-medium">📍 {profile.state}</span>
+              {profile.landType && <span className="px-2.5 py-1 text-xs rounded-full bg-primary/10 text-primary font-medium">💧 {t(profile.landType as any)}</span>}
+            </div>
+          ) : (
+            <div className="text-xs text-destructive bg-destructive/10 border border-destructive/20 rounded-lg px-3 py-2">
+              ⚠️ {t("noProfileWarn")}
             </div>
           )}
         </div>
@@ -96,28 +85,50 @@ function DashboardPage() {
 
         <h3 className="text-lg font-bold text-foreground mb-4">✅ {t("recommended")}</h3>
         <div className="space-y-3">
-          {filtered.map((scheme) => (
-            <Link
-              key={scheme.id}
-              to="/scheme/$schemeId"
-              params={{ schemeId: scheme.id }}
-              className="block bg-card rounded-xl border border-border p-4 hover:shadow-md transition-shadow"
-            >
-              <div className="flex items-start gap-3">
-                <span className="text-3xl">{scheme.emoji}</span>
-                <div className="flex-1 min-w-0">
-                  <div className="flex items-center gap-2 mb-1">
-                    <h4 className="font-bold text-foreground text-sm truncate">{scheme.name}</h4>
-                    <span className="shrink-0 px-2 py-0.5 text-xs rounded-full bg-primary/10 text-primary font-bold">
-                      {scheme.match}% {t("matchPct")}
-                    </span>
+          {filtered.map((scheme) => {
+            const badge = statusBadge(scheme.status);
+            return (
+              <Link
+                key={scheme.id}
+                to="/scheme/$schemeId"
+                params={{ schemeId: scheme.id }}
+                className="block bg-card rounded-xl border border-border p-4 hover:shadow-md transition-shadow"
+              >
+                <div className="flex items-start gap-3">
+                  <span className="text-3xl">{scheme.emoji}</span>
+                  <div className="flex-1 min-w-0">
+                    <div className="flex items-center gap-2 mb-1 flex-wrap">
+                      <h4 className="font-bold text-foreground text-sm">{scheme.name}</h4>
+                      <span className="shrink-0 px-2 py-0.5 text-xs rounded-full bg-primary/10 text-primary font-bold">
+                        {scheme.match}% {t("matchPct")}
+                      </span>
+                      <span className={`shrink-0 px-2 py-0.5 text-xs rounded-full border font-bold ${badge.cls}`}>
+                        {badge.icon} {badge.label}
+                      </span>
+                    </div>
+                    <p className="text-xs text-muted-foreground mb-2">💰 {scheme.benefitAmount}</p>
+
+                    <div className="bg-muted/40 rounded-lg p-2.5 mb-2">
+                      <p className="text-[11px] font-bold text-foreground/70 mb-1">🤖 {t("whyRecommended")}</p>
+                      <ul className="space-y-0.5">
+                        {scheme.reasons.slice(0, 3).map((r, i) => (
+                          <li key={i} className="text-[11px] text-foreground/80 flex gap-1.5">
+                            <span className="text-primary">✔</span><span>{r}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+
+                    <div className="flex flex-wrap gap-1">
+                      {scheme.requiredDocs.map((d, i) => (
+                        <span key={i} className="text-[10px] px-1.5 py-0.5 rounded bg-secondary text-secondary-foreground">📄 {d}</span>
+                      ))}
+                    </div>
                   </div>
-                  <p className="text-xs text-muted-foreground">{scheme.benefit}</p>
                 </div>
-                <span className="text-muted-foreground text-lg shrink-0">→</span>
-              </div>
-            </Link>
-          ))}
+              </Link>
+            );
+          })}
           {filtered.length === 0 && (
             <p className="text-center text-muted-foreground py-8">{t("noSchemes")}</p>
           )}
