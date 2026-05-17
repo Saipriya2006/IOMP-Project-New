@@ -193,6 +193,7 @@ function DashboardPage() {
             <p className="text-center text-muted-foreground py-8">{t("noSchemes")}</p>
           )}
         </div>
+        )}
 
         <div className="grid grid-cols-2 gap-3 mt-8">
           <Link to="/documents" className="bg-card rounded-xl border border-border p-4 text-center hover:shadow-md transition-shadow">
