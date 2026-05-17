@@ -57,10 +57,11 @@ function ProfilePage() {
         <div className="bg-card rounded-2xl border border-border p-8 max-w-md w-full text-center">
           <span className="text-5xl block mb-4">✅</span>
           <h2 className="text-2xl font-bold text-foreground mb-2">{t("profileSaved")}</h2>
-          <p className="text-muted-foreground mb-6">{t("profileSavedDesc")}</p>
-          <Link to="/dashboard" className="inline-block px-6 py-3 rounded-xl bg-primary text-primary-foreground font-bold hover:opacity-90 transition-opacity">
-            {t("goDashboard")} →
-          </Link>
+          <p className="text-muted-foreground mb-4">{t("profileSavedDesc")}</p>
+          <div className="flex items-center justify-center gap-2 text-sm text-primary font-semibold">
+            <div className="w-4 h-4 border-2 border-primary border-t-transparent rounded-full animate-spin" />
+            <span>{t("redirectingToDash")}</span>
+          </div>
         </div>
       </div>
     );
