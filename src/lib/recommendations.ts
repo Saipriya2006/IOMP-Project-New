@@ -284,17 +284,21 @@ export function recommendSchemes(profile: FarmerProfile | null, lang: Lang): Rec
       reasons, benefitAmount: m.amount, requiredDocs: m.docs });
   }
 
-  // SMAM — large farmers
+  // SMAM — large/medium farmers
   {
-    let score = 15; const reasons: string[] = [];
-    if (land >= 5) { score += 50; reasons.push(L.landOver5); }
-    else if (land >= 2) { score += 25; reasons.push(L.landUnder5); }
-    if (inc === "high" || inc === "mid") { score += 20; reasons.push(L.incomeHigh); }
+    let score = 10; const reasons: string[] = [];
+    const cat = p.farmerCategory;
+    if (cat === "large") { score += 50; reasons.push(L.landOver5); }
+    else if (cat === "medium") { score += 30; reasons.push(L.landUnder5); }
+    else if (cat === "small" || cat === "marginal") { score -= 10; }
+    if (land >= 5) { score += 25; }
+    else if (land >= 2) { score += 10; }
+    if (inc === "high" || inc === "mid") { score += 15; reasons.push(L.incomeHigh); }
     if (bank) { score += 10; reasons.push(L.bank); }
     const m = meta("smam");
     results.push({ id: "smam", emoji: schemeMeta["smam"].emoji, name: m.name, benefit: m.benefit,
-      match: Math.min(93, score), status: score >= 70 ? "eligible" : score >= 45 ? "partial" : "not-eligible",
-      reasons, benefitAmount: m.amount, requiredDocs: m.docs });
+      match: Math.max(10, Math.min(93, score)), status: score >= 70 ? "eligible" : score >= 45 ? "partial" : "not-eligible",
+      reasons: reasons.length ? reasons : [L.notSmall], benefitAmount: m.amount, requiredDocs: m.docs });
   }
 
   // NFSM — Pulses
