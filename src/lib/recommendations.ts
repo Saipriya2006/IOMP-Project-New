@@ -1,5 +1,7 @@
 import type { Lang } from "./i18n";
 
+export type FarmerCategory = "marginal" | "small" | "medium" | "large";
+
 export type FarmerProfile = {
   name?: string;
   village?: string;
@@ -9,6 +11,7 @@ export type FarmerProfile = {
   landType?: "irrigated" | "rainfed" | "dryland" | string;
   crops?: string;
   income?: string; // "below-1L" | "1L-3L" | "3L-5L" | "above-5L"
+  farmerCategory?: FarmerCategory | string;
   aadhaarVerified?: boolean;
   bankLinked?: boolean;
   gender?: "male" | "female" | string;
