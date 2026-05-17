@@ -124,6 +124,26 @@ function DashboardPage() {
         </div>
 
         <h3 className="text-lg font-bold text-foreground mb-4">✅ {t("recommended")}</h3>
+        {generating ? (
+          <div className="space-y-3">
+            <div className="flex items-center justify-center gap-3 py-4 text-sm text-primary font-semibold">
+              <div className="w-5 h-5 border-2 border-primary border-t-transparent rounded-full animate-spin" />
+              <span>{t("generatingRecs")}</span>
+            </div>
+            {[0, 1, 2].map((i) => (
+              <div key={i} className="bg-card rounded-xl border border-border p-4 animate-pulse">
+                <div className="flex gap-3">
+                  <div className="w-10 h-10 rounded bg-muted" />
+                  <div className="flex-1 space-y-2">
+                    <div className="h-3 bg-muted rounded w-2/3" />
+                    <div className="h-2 bg-muted rounded w-1/2" />
+                    <div className="h-10 bg-muted/60 rounded" />
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+        ) : (
         <div className="space-y-3">
           {filtered.map((scheme) => {
             const badge = statusBadge(scheme.status);
