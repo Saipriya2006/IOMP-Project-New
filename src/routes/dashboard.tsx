@@ -18,15 +18,39 @@ function DashboardPage() {
   const { t, lang } = useI18n();
   const [search, setSearch] = useState("");
   const [profile, setProfile] = useState<FarmerProfile | null>(null);
+  const [profileLoaded, setProfileLoaded] = useState(false);
+  const [generating, setGenerating] = useState(true);
 
   useEffect(() => {
-    const stored = localStorage.getItem("farmerProfile");
-    if (stored) {
-      try { setProfile(JSON.parse(stored)); } catch {}
-    }
+    const load = () => {
+      const stored = localStorage.getItem("farmerProfile");
+      if (stored) {
+        try { setProfile(JSON.parse(stored)); } catch {}
+      } else {
+        setProfile(null);
+      }
+      setProfileLoaded(true);
+    };
+    load();
+    // Refresh recommendations when profile updates in another tab/page
+    const onStorage = (e: StorageEvent) => {
+      if (e.key === "farmerProfile" || e.key === "farmerProfileUpdatedAt") load();
+    };
+    window.addEventListener("storage", onStorage);
+    return () => window.removeEventListener("storage", onStorage);
   }, []);
 
-  const recommendations = useMemo(() => recommendSchemes(profile, lang), [profile, lang]);
+  const requiredOk = !!(profile && profile.name && profile.state && profile.landSize && profile.crops && profile.income && profile.farmerCategory);
+
+  // Show loading animation while "AI" generates recommendations
+  useEffect(() => {
+    if (!profileLoaded || !requiredOk) return;
+    setGenerating(true);
+    const tid = setTimeout(() => setGenerating(false), 700);
+    return () => clearTimeout(tid);
+  }, [profileLoaded, requiredOk, lang, profile]);
+
+  const recommendations = useMemo(() => requiredOk ? recommendSchemes(profile, lang) : [], [profile, lang, requiredOk]);
 
   const filtered = recommendations.filter(
     (s) => s.name.toLowerCase().includes(search.toLowerCase()) || s.benefit.toLowerCase().includes(search.toLowerCase())
@@ -37,6 +61,22 @@ function DashboardPage() {
     if (status === "partial") return { label: t("partial"), cls: "bg-gold/20 text-foreground border-gold/40", icon: "◐" };
     return { label: t("notEligible"), cls: "bg-destructive/10 text-destructive border-destructive/30", icon: "✕" };
   };
+
+  // Block UI: profile incomplete -> show CTA
+  if (profileLoaded && !requiredOk) {
+    return (
+      <div className="min-h-[calc(100vh-4rem)] flex items-center justify-center px-4 py-10">
+        <div className="bg-card rounded-2xl border border-border p-8 max-w-md w-full text-center shadow-sm">
+          <span className="text-5xl block mb-3">👨‍🌾</span>
+          <h2 className="text-xl font-bold text-foreground mb-2">{t("profileRequired")}</h2>
+          <p className="text-sm text-muted-foreground mb-6">{t("profileRequiredDesc")}</p>
+          <Link to="/profile" className="inline-block w-full py-3 rounded-xl bg-primary text-primary-foreground font-bold hover:opacity-90 transition-opacity">
+            ✍️ {t("completeProfileBtn")} →
+          </Link>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-[calc(100vh-4rem)] py-6 px-4">
