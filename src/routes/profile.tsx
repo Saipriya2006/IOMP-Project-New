@@ -1,5 +1,5 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
-import { useState } from "react";
+import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { useEffect, useState } from "react";
 import { useI18n } from "@/lib/i18n";
 import { MicInput } from "@/components/MicInput";
 
@@ -15,11 +15,21 @@ export const Route = createFileRoute("/profile")({
 
 function ProfilePage() {
   const { t } = useI18n();
+  const navigate = useNavigate();
   const [form, setForm] = useState({
     name: "", village: "", district: "", state: "",
     landSize: "", landType: "irrigated", crops: "", income: "",
+    farmerCategory: "",
   });
   const [submitted, setSubmitted] = useState(false);
+
+  // Pre-fill if profile already exists (edit mode)
+  useEffect(() => {
+    const stored = localStorage.getItem("farmerProfile");
+    if (stored) {
+      try { setForm((p) => ({ ...p, ...JSON.parse(stored) })); } catch {}
+    }
+  }, []);
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
     setForm({ ...form, [e.target.name]: e.target.value });
@@ -35,7 +45,10 @@ function ProfilePage() {
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     localStorage.setItem("farmerProfile", JSON.stringify(form));
+    localStorage.setItem("farmerProfileUpdatedAt", Date.now().toString());
     setSubmitted(true);
+    // Auto-navigate to dashboard so fresh recommendations show
+    setTimeout(() => navigate({ to: "/dashboard" }), 1400);
   };
 
   if (submitted) {
@@ -44,10 +57,11 @@ function ProfilePage() {
         <div className="bg-card rounded-2xl border border-border p-8 max-w-md w-full text-center">
           <span className="text-5xl block mb-4">✅</span>
           <h2 className="text-2xl font-bold text-foreground mb-2">{t("profileSaved")}</h2>
-          <p className="text-muted-foreground mb-6">{t("profileSavedDesc")}</p>
-          <Link to="/dashboard" className="inline-block px-6 py-3 rounded-xl bg-primary text-primary-foreground font-bold hover:opacity-90 transition-opacity">
-            {t("goDashboard")} →
-          </Link>
+          <p className="text-muted-foreground mb-4">{t("profileSavedDesc")}</p>
+          <div className="flex items-center justify-center gap-2 text-sm text-primary font-semibold">
+            <div className="w-4 h-4 border-2 border-primary border-t-transparent rounded-full animate-spin" />
+            <span>{t("redirectingToDash")}</span>
+          </div>
         </div>
       </div>
     );
@@ -141,6 +155,17 @@ function ProfilePage() {
               <option value="1L-3L">₹1,00,000 – ₹3,00,000</option>
               <option value="3L-5L">₹3,00,000 – ₹5,00,000</option>
               <option value="above-5L">Above ₹5,00,000</option>
+            </select>
+          </div>
+
+          <div>
+            <label className="block text-sm font-semibold text-foreground mb-1">{t("farmerCategory")} *</label>
+            <select name="farmerCategory" value={form.farmerCategory} onChange={handleChange} required className={inputCls}>
+              <option value="">{t("selectCategory")}</option>
+              <option value="marginal">{t("catMarginal")}</option>
+              <option value="small">{t("catSmall")}</option>
+              <option value="medium">{t("catMedium")}</option>
+              <option value="large">{t("catLarge")}</option>
             </select>
           </div>
 

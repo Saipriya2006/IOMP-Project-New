@@ -18,15 +18,39 @@ function DashboardPage() {
   const { t, lang } = useI18n();
   const [search, setSearch] = useState("");
   const [profile, setProfile] = useState<FarmerProfile | null>(null);
+  const [profileLoaded, setProfileLoaded] = useState(false);
+  const [generating, setGenerating] = useState(true);
 
   useEffect(() => {
-    const stored = localStorage.getItem("farmerProfile");
-    if (stored) {
-      try { setProfile(JSON.parse(stored)); } catch {}
-    }
+    const load = () => {
+      const stored = localStorage.getItem("farmerProfile");
+      if (stored) {
+        try { setProfile(JSON.parse(stored)); } catch {}
+      } else {
+        setProfile(null);
+      }
+      setProfileLoaded(true);
+    };
+    load();
+    // Refresh recommendations when profile updates in another tab/page
+    const onStorage = (e: StorageEvent) => {
+      if (e.key === "farmerProfile" || e.key === "farmerProfileUpdatedAt") load();
+    };
+    window.addEventListener("storage", onStorage);
+    return () => window.removeEventListener("storage", onStorage);
   }, []);
 
-  const recommendations = useMemo(() => recommendSchemes(profile, lang), [profile, lang]);
+  const requiredOk = !!(profile && profile.name && profile.state && profile.landSize && profile.crops && profile.income && profile.farmerCategory);
+
+  // Show loading animation while "AI" generates recommendations
+  useEffect(() => {
+    if (!profileLoaded || !requiredOk) return;
+    setGenerating(true);
+    const tid = setTimeout(() => setGenerating(false), 700);
+    return () => clearTimeout(tid);
+  }, [profileLoaded, requiredOk, lang, profile]);
+
+  const recommendations = useMemo(() => requiredOk ? recommendSchemes(profile, lang) : [], [profile, lang, requiredOk]);
 
   const filtered = recommendations.filter(
     (s) => s.name.toLowerCase().includes(search.toLowerCase()) || s.benefit.toLowerCase().includes(search.toLowerCase())
@@ -37,6 +61,22 @@ function DashboardPage() {
     if (status === "partial") return { label: t("partial"), cls: "bg-gold/20 text-foreground border-gold/40", icon: "◐" };
     return { label: t("notEligible"), cls: "bg-destructive/10 text-destructive border-destructive/30", icon: "✕" };
   };
+
+  // Block UI: profile incomplete -> show CTA
+  if (profileLoaded && !requiredOk) {
+    return (
+      <div className="min-h-[calc(100vh-4rem)] flex items-center justify-center px-4 py-10">
+        <div className="bg-card rounded-2xl border border-border p-8 max-w-md w-full text-center shadow-sm">
+          <span className="text-5xl block mb-3">👨‍🌾</span>
+          <h2 className="text-xl font-bold text-foreground mb-2">{t("profileRequired")}</h2>
+          <p className="text-sm text-muted-foreground mb-6">{t("profileRequiredDesc")}</p>
+          <Link to="/profile" className="inline-block w-full py-3 rounded-xl bg-primary text-primary-foreground font-bold hover:opacity-90 transition-opacity">
+            ✍️ {t("completeProfileBtn")} →
+          </Link>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-[calc(100vh-4rem)] py-6 px-4">
@@ -84,6 +124,26 @@ function DashboardPage() {
         </div>
 
         <h3 className="text-lg font-bold text-foreground mb-4">✅ {t("recommended")}</h3>
+        {generating ? (
+          <div className="space-y-3">
+            <div className="flex items-center justify-center gap-3 py-4 text-sm text-primary font-semibold">
+              <div className="w-5 h-5 border-2 border-primary border-t-transparent rounded-full animate-spin" />
+              <span>{t("generatingRecs")}</span>
+            </div>
+            {[0, 1, 2].map((i) => (
+              <div key={i} className="bg-card rounded-xl border border-border p-4 animate-pulse">
+                <div className="flex gap-3">
+                  <div className="w-10 h-10 rounded bg-muted" />
+                  <div className="flex-1 space-y-2">
+                    <div className="h-3 bg-muted rounded w-2/3" />
+                    <div className="h-2 bg-muted rounded w-1/2" />
+                    <div className="h-10 bg-muted/60 rounded" />
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+        ) : (
         <div className="space-y-3">
           {filtered.map((scheme) => {
             const badge = statusBadge(scheme.status);
@@ -133,6 +193,7 @@ function DashboardPage() {
             <p className="text-center text-muted-foreground py-8">{t("noSchemes")}</p>
           )}
         </div>
+        )}
 
         <div className="grid grid-cols-2 gap-3 mt-8">
           <Link to="/documents" className="bg-card rounded-xl border border-border p-4 text-center hover:shadow-md transition-shadow">

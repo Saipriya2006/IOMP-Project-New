@@ -1,5 +1,7 @@
 import type { Lang } from "./i18n";
 
+export type FarmerCategory = "marginal" | "small" | "medium" | "large";
+
 export type FarmerProfile = {
   name?: string;
   village?: string;
@@ -9,6 +11,7 @@ export type FarmerProfile = {
   landType?: "irrigated" | "rainfed" | "dryland" | string;
   crops?: string;
   income?: string; // "below-1L" | "1L-3L" | "3L-5L" | "above-5L"
+  farmerCategory?: FarmerCategory | string;
   aadhaarVerified?: boolean;
   bankLinked?: boolean;
   gender?: "male" | "female" | string;
@@ -199,16 +202,20 @@ export function recommendSchemes(profile: FarmerProfile | null, lang: Lang): Rec
 
   // PM-KISAN: small/marginal farmers (<2 acres ideal, <5 acres acceptable)
   {
-    let score = 30; const reasons: string[] = [];
-    if (land > 0 && land <= 2) { score += 45; reasons.push(L.landUnder2); }
-    else if (land > 0 && land <= 5) { score += 30; reasons.push(L.landUnder5); }
-    else if (land > 5) { score += 5; }
+    let score = 25; const reasons: string[] = [];
+    const cat = p.farmerCategory;
+    if (cat === "marginal" || cat === "small") { score += 30; reasons.push(L.landUnder2); }
+    else if (cat === "medium") { score += 10; reasons.push(L.landUnder5); }
+    else if (cat === "large") { score -= 10; }
+    if (land > 0 && land <= 2) { score += 25; if (cat !== "marginal" && cat !== "small") reasons.push(L.landUnder2); }
+    else if (land > 0 && land <= 5) { score += 15; }
+    else if (land > 5) { score -= 5; }
     if (inc === "low") { score += 15; reasons.push(L.incomeLow); }
     if (aadhaar) { score += 5; reasons.push(L.aadhaar); } else reasons.push(L.noAadhaar);
     if (bank) { score += 5; reasons.push(L.bank); }
     const m = meta("pm-kisan");
     results.push({ id: "pm-kisan", emoji: schemeMeta["pm-kisan"].emoji, name: m.name, benefit: m.benefit,
-      match: Math.min(99, score), status: score >= 70 ? "eligible" : score >= 45 ? "partial" : "not-eligible",
+      match: Math.max(10, Math.min(99, score)), status: score >= 70 ? "eligible" : score >= 45 ? "partial" : "not-eligible",
       reasons, benefitAmount: m.amount, requiredDocs: m.docs });
   }
 
@@ -277,17 +284,21 @@ export function recommendSchemes(profile: FarmerProfile | null, lang: Lang): Rec
       reasons, benefitAmount: m.amount, requiredDocs: m.docs });
   }
 
-  // SMAM — large farmers
+  // SMAM — large/medium farmers
   {
-    let score = 15; const reasons: string[] = [];
-    if (land >= 5) { score += 50; reasons.push(L.landOver5); }
-    else if (land >= 2) { score += 25; reasons.push(L.landUnder5); }
-    if (inc === "high" || inc === "mid") { score += 20; reasons.push(L.incomeHigh); }
+    let score = 10; const reasons: string[] = [];
+    const cat = p.farmerCategory;
+    if (cat === "large") { score += 50; reasons.push(L.landOver5); }
+    else if (cat === "medium") { score += 30; reasons.push(L.landUnder5); }
+    else if (cat === "small" || cat === "marginal") { score -= 10; }
+    if (land >= 5) { score += 25; }
+    else if (land >= 2) { score += 10; }
+    if (inc === "high" || inc === "mid") { score += 15; reasons.push(L.incomeHigh); }
     if (bank) { score += 10; reasons.push(L.bank); }
     const m = meta("smam");
     results.push({ id: "smam", emoji: schemeMeta["smam"].emoji, name: m.name, benefit: m.benefit,
-      match: Math.min(93, score), status: score >= 70 ? "eligible" : score >= 45 ? "partial" : "not-eligible",
-      reasons, benefitAmount: m.amount, requiredDocs: m.docs });
+      match: Math.max(10, Math.min(93, score)), status: score >= 70 ? "eligible" : score >= 45 ? "partial" : "not-eligible",
+      reasons: reasons.length ? reasons : [L.notSmall], benefitAmount: m.amount, requiredDocs: m.docs });
   }
 
   // NFSM — Pulses
