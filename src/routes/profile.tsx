@@ -1,5 +1,5 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
-import { useState } from "react";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { useEffect, useState } from "react";
 import { useI18n } from "@/lib/i18n";
 import { MicInput } from "@/components/MicInput";
 
@@ -15,11 +15,21 @@ export const Route = createFileRoute("/profile")({
 
 function ProfilePage() {
   const { t } = useI18n();
+  const navigate = useNavigate();
   const [form, setForm] = useState({
     name: "", village: "", district: "", state: "",
     landSize: "", landType: "irrigated", crops: "", income: "",
+    farmerCategory: "",
   });
   const [submitted, setSubmitted] = useState(false);
+
+  // Pre-fill if profile already exists (edit mode)
+  useEffect(() => {
+    const stored = localStorage.getItem("farmerProfile");
+    if (stored) {
+      try { setForm((p) => ({ ...p, ...JSON.parse(stored) })); } catch {}
+    }
+  }, []);
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
     setForm({ ...form, [e.target.name]: e.target.value });
@@ -35,7 +45,10 @@ function ProfilePage() {
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     localStorage.setItem("farmerProfile", JSON.stringify(form));
+    localStorage.setItem("farmerProfileUpdatedAt", Date.now().toString());
     setSubmitted(true);
+    // Auto-navigate to dashboard so fresh recommendations show
+    setTimeout(() => navigate({ to: "/dashboard" }), 1400);
   };
 
   if (submitted) {
