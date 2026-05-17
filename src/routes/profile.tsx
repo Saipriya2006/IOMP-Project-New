@@ -158,6 +158,17 @@ function ProfilePage() {
             </select>
           </div>
 
+          <div>
+            <label className="block text-sm font-semibold text-foreground mb-1">{t("farmerCategory")} *</label>
+            <select name="farmerCategory" value={form.farmerCategory} onChange={handleChange} required className={inputCls}>
+              <option value="">{t("selectCategory")}</option>
+              <option value="marginal">{t("catMarginal")}</option>
+              <option value="small">{t("catSmall")}</option>
+              <option value="medium">{t("catMedium")}</option>
+              <option value="large">{t("catLarge")}</option>
+            </select>
+          </div>
+
           <button type="submit" className="w-full py-3 rounded-xl bg-primary text-primary-foreground font-bold text-base shadow hover:opacity-90 transition-opacity mt-2">
             💾 {t("saveProfile")}
           </button>
