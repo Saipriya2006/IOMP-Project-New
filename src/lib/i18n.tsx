@@ -303,6 +303,17 @@ const dict = {
     footerTitle: "किसानमित्र AI — AI-आधारित सरकारी योजना खोज",
     footerSub: "भारत के किसानों के लिए • बहुभाषी • आवाज़ सक्षम",
     footerSmall: "© 2026 किसानमित्र AI",
+    farmerCategory: "किसान श्रेणी",
+    selectCategory: "श्रेणी चुनें",
+    catMarginal: "सीमांत किसान (1 एकड़ से कम)",
+    catSmall: "लघु किसान (1 – 2 एकड़)",
+    catMedium: "मध्यम किसान (2 – 5 एकड़)",
+    catLarge: "बड़ा किसान (5+ एकड़)",
+    profileRequired: "प्रोफ़ाइल सेटअप आवश्यक",
+    profileRequiredDesc: "व्यक्तिगत सरकारी योजना सिफारिशें देखने के लिए कृपया अपनी किसान प्रोफ़ाइल पूरी करें।",
+    completeProfileBtn: "प्रोफ़ाइल पूरी करें",
+    generatingRecs: "व्यक्तिगत सिफारिशें तैयार की जा रही हैं...",
+    redirectingToDash: "आपके डैशबोर्ड पर ले जा रहे हैं...",
   },
 } as const;
 
